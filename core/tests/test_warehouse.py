@@ -267,7 +267,7 @@ class TestDashboardUsesWarehouse:
         assert rows == {"Being reviewed": 2, "Not yet reviewed": 1, "Incomplete": 2}
         assert ctx["applications_in_hand"] == 5 == sum(rows.values())
         outside = {r["label"]: r["count"] for r in ctx["applications_outside"]}
-        assert outside == {"Registered": 1, "Other": 1}
+        assert outside == {"Registered teachers": 0, "Other applications": 1}
         assert "Applications in hand" in response.content.decode()
         assert "View all applications" in response.content.decode()
 
@@ -281,5 +281,22 @@ class TestDashboardUsesWarehouse:
             "Not yet reviewed",
             "Incomplete",
         ]
-        assert [r["label"] for r in ctx["applications_outside"]] == ["Registered"]
+        assert [r["label"] for r in ctx["applications_outside"]] == ["Registered teachers"]
         assert ctx["applications_in_hand"] == 1
+
+    def test_registered_counts_teachers_not_approved_applications(self, client):
+        """Issue #131: every renewal is another approved application for the same teacher."""
+        client.force_login(system_user(p.GROUP_SYSTEM_ADMINS))
+        teacher = registered_teacher()
+        TeacherRegistrationFactory(status=constants.APPROVED, approved_staff_profile=teacher)
+        for _ in range(3):
+            TeacherRegistrationFactory(
+                status=constants.APPROVED,
+                registration_type=TeacherRegistration.RENEWAL,
+                approved_staff_profile=teacher,
+            )
+
+        ctx = client.get(reverse("dashboard")).context
+        outside = {r["label"]: r["count"] for r in ctx["applications_outside"]}
+        assert outside == {"Registered teachers": 1}
+        assert ctx["applications_in_hand"] == 0

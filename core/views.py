@@ -221,8 +221,10 @@ def dashboard(request):
     # --- Applications tile (issue #128): applications in hand, grouped the way
     # project management asks about them. "In hand" is every application still
     # in progress, the same figure the KEMIS dashboard shows under that name,
-    # and the breakdown rows always sum to it. Applications no longer in hand
-    # are listed apart: registered ones, and any other status only if non-zero.
+    # and the breakdown rows always sum to it. Listed apart, below them: the
+    # registered teachers, and applications in any other status if non-zero.
+    # Registered is a count of teachers, not of approved applications: every
+    # renewal is another approved application for the same teacher (issue #131).
     applications_breakdown = [
         {
             "label": "Being reviewed",
@@ -244,20 +246,19 @@ def dashboard(request):
         },
     ]
     applications_in_hand = sum(app_counts.get(s, 0) for s in constants.IN_PROGRESS_STATUSES)
-    applications_registered = app_counts.get(constants.APPROVED, 0)
     applications_outside = [
         {
-            "label": "Registered",
-            "hint": "approved",
+            "label": "Registered teachers",
+            "hint": "currently approved",
             "badge": "bg-app-approved",
-            "count": applications_registered,
+            "count": warehouse.staff_summary()["registered_teachers"],
         },
     ]
-    applications_other = summary["applications"]["total"] - applications_in_hand - applications_registered
+    applications_other = app_counts.get(constants.REJECTED, 0) + app_counts.get(constants.EXPIRED, 0)
     if applications_other:
         applications_outside.append(
             {
-                "label": "Other",
+                "label": "Other applications",
                 "hint": "rejected or expired",
                 "badge": "bg-app-rejected",
                 "count": applications_other,
