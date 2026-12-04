@@ -218,8 +218,51 @@ def dashboard(request):
             }
         )
 
+    # --- Applications tile (issue #128): every application, grouped the way
+    # project management asks about them. The rows always sum to the total;
+    # statuses outside the four groups land in "Other", shown only if non-zero.
+    applications_total = summary["applications"]["total"]
+    applications_breakdown = [
+        {
+            "label": "Registered",
+            "hint": "approved",
+            "badge": "bg-app-approved",
+            "count": app_counts.get(constants.APPROVED, 0),
+        },
+        {
+            "label": "Being reviewed",
+            "hint": "under review or ready for decision",
+            "badge": "bg-app-under-review",
+            "count": app_counts.get(constants.UNDER_REVIEW, 0) + app_counts.get(constants.READY_FOR_APPROVAL, 0),
+        },
+        {
+            "label": "Not yet reviewed",
+            "hint": "submitted",
+            "badge": "bg-app-submitted",
+            "count": app_counts.get(constants.SUBMITTED, 0),
+        },
+        {
+            "label": "Incomplete",
+            "hint": "draft",
+            "badge": "bg-app-draft",
+            "count": app_counts.get(constants.DRAFT, 0),
+        },
+    ]
+    applications_other = applications_total - sum(r["count"] for r in applications_breakdown)
+    if applications_other:
+        applications_breakdown.append(
+            {
+                "label": "Other",
+                "hint": "rejected or expired",
+                "badge": "bg-app-rejected",
+                "count": applications_other,
+            }
+        )
+
     context = {
         "active": "dashboard",
+        "applications_total": applications_total,
+        "applications_breakdown": applications_breakdown,
         # User KPIs
         "admin_count": admin_count,
         "staff_teacher_count": staff_counts["teaching"],
