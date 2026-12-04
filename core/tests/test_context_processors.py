@@ -72,3 +72,34 @@ def test_production_pages_carry_no_warning(client, settings):
     assert "app-env-banner" not in html
     assert "app-env-badge" not in html
     assert "not production" not in html
+
+
+@pytest.mark.parametrize(
+    ("context", "warning"),
+    [
+        ("KEMIS (Test)", "Test"),
+        ("FEDEMIS ( Staging )", "Staging"),
+        ("KEMIS (Dev)", None),
+        ("KEMIS (dev)", None),
+        ("KEMIS (Development)", None),
+        ("KEMIS (Local)", None),
+        ("KEMIS", None),
+    ],
+)
+def test_only_deployed_non_production_environments_warn(settings, context, warning):
+    settings.EMIS = {**settings.EMIS, "CONTEXT": context}
+
+    assert emis_context(None)["emis_environment_warning"] == warning
+
+
+@pytest.mark.django_db
+def test_developer_pages_carry_no_warning(client, settings):
+    settings.EMIS = {**settings.EMIS, "CONTEXT": "KEMIS (Dev)"}
+
+    response = client.get(reverse("teacher_registration:public_landing"))
+
+    html = response.content.decode()
+    assert "app-env-banner" not in html
+    assert "app-env-badge" not in html
+    assert "not the production" not in html
+    assert "[DEV]" not in html.split("<title>")[1].split("</title>")[0]
