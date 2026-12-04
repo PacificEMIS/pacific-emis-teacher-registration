@@ -19,9 +19,12 @@ email, and OAuth settings). See **System Dependencies** below for the native
 libraries WeasyPrint and the PostgreSQL driver require.
 
 `EMIS_CONTEXT` names the deployment, and its parenthetical names the environment:
-`KEMIS` is production, `KEMIS (Test)` or `KEMIS (Dev)` is not. Outside production every
-page carries a red strip at the top and the environment under the seal, and the tab
-title is prefixed with it, so nobody mistakes a test system for the real one.
+`KEMIS` is production, `KEMIS (Test)` or `KEMIS (Dev)` is not. On a deployed
+non-production system such as `KEMIS (Test)` every page carries a red strip at the top
+and the environment under the seal, and the tab title is prefixed with it, so no user
+mistakes a test system for the real one. A developer environment (`Dev`, `Development`
+or `Local`) carries no warning: only developers see it, and it is where the user
+documentation screenshots are taken.
 
 ## Testing
 

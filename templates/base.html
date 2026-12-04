@@ -13,7 +13,7 @@
       <meta name="robots" content="index,follow">
     {% endblock meta %}
     <title>
-      {% if emis_environment %}[{{ emis_environment|upper }}]{% endif %}
+      {% if emis_environment_warning %}[{{ emis_environment_warning|upper }}]{% endif %}
       {% block title %}
         Admin
       {% endblock title %}
@@ -34,11 +34,11 @@
     {% endblock extra_head %}
   </head>
   <body>
-    {% if emis_environment %}
+    {% if emis_environment_warning %}
       {# Not production: say so where nobody can miss it #}
       <div class="app-env-banner" role="alert">
         <i class="bi bi-exclamation-triangle-fill"></i>
-        {{ emis_environment|upper }} environment &mdash; this is not the production {{ emis_name }}
+        {{ emis_environment_warning|upper }} environment &mdash; this is not the production {{ emis_name }}
         <i class="bi bi-exclamation-triangle-fill"></i>
       </div>
     {% endif %}
@@ -65,8 +65,8 @@
                    class="sidebar-logo mb-2">
               <div class="sidebar-app-title fw-bold">{{ emis_name }}</div>
               <div class="sidebar-app-subtitle">{{ app_name }}</div>
-              {% if emis_environment %}
-                <div class="app-env-badge">{{ emis_environment|upper }}</div>
+              {% if emis_environment_warning %}
+                <div class="app-env-badge">{{ emis_environment_warning|upper }}</div>
               {% endif %}
             </div>
             <!-- Navigation -->

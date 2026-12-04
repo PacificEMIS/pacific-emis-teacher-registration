@@ -45,6 +45,7 @@ def test_empty_context_yields_nothing(settings):
         "emis_logo": "logo",
         "emis_name": None,
         "emis_environment": None,
+        "emis_environment_warning": None,
     }
 
 
