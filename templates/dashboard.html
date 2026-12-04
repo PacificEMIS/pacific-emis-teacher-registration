@@ -71,20 +71,31 @@
       </div>
     </div>
 
-    <!-- Applications: every application received, broken down by where it stands -->
+    <!-- Applications in hand, broken down by where they stand; registered ones listed apart -->
     {% if can_manage_pending_users %}
       <div class="col-12 col-sm-6 col-lg-3">
         <div class="card shadow-sm h-100">
           <div class="card-body">
             <div class="d-flex align-items-center justify-content-between">
-              <span class="text-body-secondary">Applications</span>
+              <span class="text-body-secondary">Applications in hand</span>
               <i class="bi bi-person-badge fs-4"></i>
             </div>
             <div class="display-6 fw-semibold mt-2">
-              {{ applications_total|default:"0" }}
+              {{ applications_in_hand|default:"0" }}
             </div>
-            <ul class="list-unstyled small mt-2 mb-2">
+            <ul class="list-unstyled small mt-2 mb-0">
               {% for row in applications_breakdown %}
+                <li class="d-flex align-items-center justify-content-between py-1">
+                  <span>
+                    {{ row.label }}
+                    <span class="text-body-secondary">({{ row.hint }})</span>
+                  </span>
+                  <span class="badge {{ row.badge }}">{{ row.count }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+            <ul class="list-unstyled small border-top mt-1 pt-1 mb-2">
+              {% for row in applications_outside %}
                 <li class="d-flex align-items-center justify-content-between py-1">
                   <span>
                     {{ row.label }}
