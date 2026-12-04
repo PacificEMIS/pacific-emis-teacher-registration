@@ -218,8 +218,57 @@ def dashboard(request):
             }
         )
 
+    # --- Applications tile (issue #128): applications in hand, grouped the way
+    # project management asks about them. "In hand" is every application still
+    # in progress, the same figure the KEMIS dashboard shows under that name,
+    # and the breakdown rows always sum to it. Applications no longer in hand
+    # are listed apart: registered ones, and any other status only if non-zero.
+    applications_breakdown = [
+        {
+            "label": "Being reviewed",
+            "hint": "under review or ready for decision",
+            "badge": "bg-app-under-review",
+            "count": app_counts.get(constants.UNDER_REVIEW, 0) + app_counts.get(constants.READY_FOR_APPROVAL, 0),
+        },
+        {
+            "label": "Not yet reviewed",
+            "hint": "submitted",
+            "badge": "bg-app-submitted",
+            "count": app_counts.get(constants.SUBMITTED, 0),
+        },
+        {
+            "label": "Incomplete",
+            "hint": "draft",
+            "badge": "bg-app-draft",
+            "count": app_counts.get(constants.DRAFT, 0),
+        },
+    ]
+    applications_in_hand = sum(app_counts.get(s, 0) for s in constants.IN_PROGRESS_STATUSES)
+    applications_registered = app_counts.get(constants.APPROVED, 0)
+    applications_outside = [
+        {
+            "label": "Registered",
+            "hint": "approved",
+            "badge": "bg-app-approved",
+            "count": applications_registered,
+        },
+    ]
+    applications_other = summary["applications"]["total"] - applications_in_hand - applications_registered
+    if applications_other:
+        applications_outside.append(
+            {
+                "label": "Other",
+                "hint": "rejected or expired",
+                "badge": "bg-app-rejected",
+                "count": applications_other,
+            }
+        )
+
     context = {
         "active": "dashboard",
+        "applications_in_hand": applications_in_hand,
+        "applications_breakdown": applications_breakdown,
+        "applications_outside": applications_outside,
         # User KPIs
         "admin_count": admin_count,
         "staff_teacher_count": staff_counts["teaching"],

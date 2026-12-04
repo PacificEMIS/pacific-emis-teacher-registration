@@ -250,3 +250,36 @@ class TestDashboardUsesWarehouse:
         assert staff_event["action"] == "Created"
         assert staff_event["url"] == reverse("core:staff_detail", args=[teacher.pk])
         assert any(e["entity"].startswith("Teacher registration:") and e["url"] is None for e in events)
+
+    def test_applications_tile_breakdown_sums_to_in_hand(self, client):
+        client.force_login(system_user(p.GROUP_SYSTEM_ADMINS))
+        TeacherRegistrationFactory(status=constants.APPROVED)
+        TeacherRegistrationFactory(status=constants.UNDER_REVIEW)
+        TeacherRegistrationFactory(ready=True)
+        TeacherRegistrationFactory(submitted=True)
+        TeacherRegistrationFactory(status=constants.DRAFT)
+        TeacherRegistrationFactory(status=constants.DRAFT)
+        TeacherRegistrationFactory(status=constants.REJECTED)
+
+        response = client.get(reverse("dashboard"))
+        ctx = response.context
+        rows = {r["label"]: r["count"] for r in ctx["applications_breakdown"]}
+        assert rows == {"Being reviewed": 2, "Not yet reviewed": 1, "Incomplete": 2}
+        assert ctx["applications_in_hand"] == 5 == sum(rows.values())
+        outside = {r["label"]: r["count"] for r in ctx["applications_outside"]}
+        assert outside == {"Registered": 1, "Other": 1}
+        assert "Applications in hand" in response.content.decode()
+        assert "View all applications" in response.content.decode()
+
+    def test_applications_tile_hides_other_when_empty(self, client):
+        client.force_login(system_user(p.GROUP_SYSTEM_ADMINS))
+        TeacherRegistrationFactory(submitted=True)
+
+        ctx = client.get(reverse("dashboard")).context
+        assert [r["label"] for r in ctx["applications_breakdown"]] == [
+            "Being reviewed",
+            "Not yet reviewed",
+            "Incomplete",
+        ]
+        assert [r["label"] for r in ctx["applications_outside"]] == ["Registered"]
+        assert ctx["applications_in_hand"] == 1
